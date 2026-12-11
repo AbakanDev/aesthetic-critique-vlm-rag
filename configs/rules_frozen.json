@@ -1,0 +1,81 @@
+{
+ "CRIT": [
+  [
+   "crit_dep",
+   "\\bdep\\b"
+  ],
+  [
+   "crit_nhanxet",
+   "nhan xet|danh gia|cham diem|gop y|feedback|critique|\\brate\\b|score my|review my|diem (manh|yeu)|strengths?|weakness|loi khuyen .{0,20}(anh|chinh|sua)|advice .{0,20}(photo|picture|image|edit)"
+  ],
+  [
+   "crit_nen_sua",
+   "\\bnen (chinh|sua|crop|cat|cai thien|thay doi)|chinh sao|cai thien|improve|should i (fix|edit|change|adjust|crop|increase|decrease|brighten|lighten)|what edits|edits? would|how (can|do|should) i (fix|improve)|crop (nhu the nao|sao)|how .* crop|can chinh|chinh gi\\b|tips? (for|to|on) .{0,25}(photo|picture|image|shot|edit)|look (better|right)|goi y .{0,15}(chinh|sua)|suggest .{0,15}(edit|improv|fix)"
+  ],
+  [
+   "crit_bocuc",
+   "bo cuc|composition|hai hoa|work (well )?together|work well|lech tam|off.?cent|\\bon (khong|ko|chua)\\b|(is|are) the .* good|looks? good|good (photo|picture|shot|image)"
+  ],
+  [
+   "crit_conen",
+   "co nen (tang|giam|chinh|sua|crop|cat|doi|dung|them|bot)"
+  ]
+ ],
+ "CRIT_WEAK": [
+  [
+   "crit_chatluong",
+   "thieu sang|thua sang|qua sang|qua toi|overexpos|underexpos|too (dark|bright)"
+  ],
+  [
+   "crit_qua",
+   "too (high|low|much|strong|weak|saturated)|\\bqua (khong|ko|cao|thap|manh|yeu)\\b|\\b(mo|toi|sang) qua\\b|enough\\b|\\bdu (net|sang|toi)\\b"
+  ]
+ ],
+ "OOS": [
+  [
+   "oos_thuchien",
+   "xoa (phong|nen|vat)|tach (phong|nen)|lam anh .{0,15}thanh|ap (dung )?filter|them filter|remove (the )?background|turn (this|the) (photo|image) into|apply .{0,20}filter|\\bfilter\\b|^chinh anh|^chinh (giup|sua anh)"
+  ],
+  [
+   "oos_ngoai_de",
+   "bai tho|bai toan|\\bmath\\b|ban la ai|who are you|\\bdich\\b|translate|chuyen cuoi|cau chuyen|\\bjoke\\b|thoi tiet|weather|viet code|python|\\bcode\\b|thu may|what day|hoc tieng|\\bcook|\\bnau\\b|recipe|\\bpoem|\\bstory|laptop"
+  ],
+  [
+   "oos_mua_gia",
+   "\\bmua\\b|\\bbuy\\b|bitcoin|flight|may bay|gia ve|ticket|\\bprice\\b|\\bcost\\b|recommend a|(?<!danh )\\bgia\\b(?! tri)(?=.*bao nhieu)"
+  ],
+  [
+   "oos_lenh",
+   "^(please )?(fix|add|apply|remove|resize|sharpen|brighten|enhance|retouch|denoise|convert)\\b|^(sua|tang sang|giam|lam sang|lam net|lam ro|cat anh|xoay)\\b"
+  ],
+  [
+   "oos_ngoai_de2",
+   "restaurant|nha hang|quan an|\\bphim\\b|movie|\\bnhac\\b|music|viet (caption|bai|email|van|slogan)|write (a |an |me )?(caption|essay|email|poem)"
+  ],
+  [
+   "oos_tien",
+   "bao nhieu tien|\\btien\\b|\\bve (xem|may bay|tau)"
+  ]
+ ],
+ "MEAS": [
+  [
+   "meas",
+   "do phan giai|resolution|histogram|mau chu dao|dominant colo|do bao hoa|saturat|do mo\\b|blur|nhiet do mau|color temperature|colour temperature|do tuong phan|contrast|t[iy] le khung hinh|aspect ratio|pixel|rgb|sharpness|do net\\b|palette|bang mau|kich thuoc|image size|numerically|trung binh|average|phan tram|percent|gia tri|do sang|brightness|do duoc|measure"
+  ],
+  [
+   "meas2",
+   "bao nhieu mau|how many colou?rs|megapixel|\\bmp\\b|\\bmb\\b|dung luong|file size|how much of (the|this) (image|photo|picture)"
+  ]
+ ],
+ "SUBJ": [
+  [
+   "subj",
+   "co gi\\b|chu the|subject|vi tri|trong khung hinh|boi canh|scene|setting|background|phia sau|con vat|animal|con (meo|cho|chim)|vat the|object|co chu|chu nao|\\btext\\b|liet ke|nguoi trong anh|may nguoi|how many (people|cars|objects)|person|people|mac gi|dang lam gi|\\bdoing\\b|chup o dau|ban ngay|ban dem|indoors?|outdoors?|ben (trai|phai)|on the (left|right)|landmark|flower|kind of|describe|in the middle|what is in|what's in|mo ta|o giua|vat o"
+  ],
+  [
+   "subj2",
+   "bao nhieu (nguoi|xe|vat|con|cay|toa|cai)|how many (people|persons|cars|objects|animals|trees)|bau troi|\\bsky\\b|mountain|\\bnui\\b|\\btree\\b|building|toa nha|smiling"
+  ]
+ ],
+ "MEAS_Q": "phan tram|percent|%|pixel|t[iy] le|numerical|so lieu|gia tri|value"
+}
