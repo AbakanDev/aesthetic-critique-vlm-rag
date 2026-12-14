@@ -3,7 +3,7 @@ import json, re, hashlib, unicodedata
 from pathlib import Path
 import joblib, numpy as np
 
-ROOT = Path(__file__).resolve().parents[2]
+D = Path(__file__).parent
 RULES_SHA = "73a69d2060db7a63"            # mã băm của luật đã khóa
 
 def norm(s):
@@ -13,7 +13,7 @@ def norm(s):
     return re.sub(r"\s+", " ", s).strip()
 
 # Nạp luật và kiểm tra không bị sửa
-_raw = json.load(open(ROOT / "configs" / "rules_frozen.json", encoding="utf-8"))
+_raw = json.load(open(D / "rules_frozen.json", encoding="utf-8"))
 _sha = hashlib.sha256(json.dumps(_raw, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
 assert _sha == RULES_SHA, f"Luật đã bị thay đổi ({_sha})"
 _R = {k: [(n, re.compile(p)) for n, p in v] for k, v in _raw.items() if k != "MEAS_Q"}
@@ -37,7 +37,7 @@ def rule_route(text):
     return None, None
 
 # Tầng embedding: nạp model lười (chỉ khi cần)
-_M = joblib.load(ROOT / "models" / "router" / "router_lr.joblib")
+_M = joblib.load(D / "router_lr.joblib")
 _st = None
 
 def emb_route(text):
