@@ -1,0 +1,193 @@
+text,label,lang,split,note
+Độ sáng trung bình của ảnh là bao nhiêu?,measure,vi,seed,
+Màu chủ đạo của ảnh là gì?,measure,vi,seed,
+Ảnh này độ phân giải bao nhiêu?,measure,vi,seed,
+Cho mình xem histogram của ảnh,measure,vi,seed,
+Độ bão hòa màu là bao nhiêu?,measure,vi,seed,
+Tỷ lệ khung hình của ảnh là gì?,measure,vi,seed,
+Đo độ mờ của ảnh giúp mình,measure,vi,seed,
+Bao nhiêu phần trăm ảnh bị cháy sáng?,measure,vi,seed,nhap nhang bao nhieu
+Nhiệt độ màu xấp xỉ bao nhiêu?,measure,vi,seed,
+Độ tương phản đo được là bao nhiêu?,measure,vi,seed,
+Kích thước ảnh bao nhiêu pixel?,measure,vi,seed,
+Tính giúp mình giá trị độ sáng của vùng tối nhất,measure,vi,seed,
+do sang cua anh la bao nhieu,measure,vi,seed,khong dau
+mau chu dao trong anh,measure,vi,seed,khong dau; cau cut
+ti le pixel qua toi la bao nhieu,measure,vi,seed,khong dau
+Ảnh có bao nhiêu phần trăm là màu xanh?,measure,vi,seed,nhap nhang bao nhieu
+Cho mình bảng màu chính của ảnh,measure,vi,seed,
+What is the average brightness of this image?,measure,en,seed,
+What are the dominant colors?,measure,en,seed,
+What is the resolution of this photo?,measure,en,seed,
+Show me the histogram,measure,en,seed,
+How saturated is the image?,measure,en,seed,
+What is the aspect ratio?,measure,en,seed,
+Measure the blur level,measure,en,seed,
+What percentage of pixels are overexposed?,measure,en,seed,
+What is the approximate color temperature?,measure,en,seed,
+How much contrast does it measure?,measure,en,seed,
+image size in pixels?,measure,en,seed,cau cut
+Give me the RGB mean values,measure,en,seed,
+what's the sharpness score,measure,en,seed,cau cut
+Return the color palette of this image,measure,en,seed,
+"How dark is the darkest region, numerically?",measure,en,seed,
+Ảnh có chiều rộng và chiều cao là bao nhiêu?,measure,vi,test,
+Cho mình biết giá trị trung bình của ba kênh RGB,measure,vi,test,
+Phương sai Laplacian của ảnh là bao nhiêu?,measure,vi,test,
+Vùng tối nhất có giá trị sáng bao nhiêu?,measure,vi,test,
+anh nay bao nhieu megapixel,measure,vi,test,khong dau
+Vẽ biểu đồ phân bố độ sáng của ảnh,measure,vi,test,
+Có bao nhiêu phần trăm điểm ảnh gần như trắng?,measure,vi,test,nhap nhang bao nhieu
+Giá trị hue trung bình là bao nhiêu?,measure,vi,test,
+What are the width and height of the image?,measure,en,test,
+Compute the mean pixel intensity,measure,en,test,
+Give me the variance of Laplacian,measure,en,test,
+How many megapixels is this?,measure,en,test,nhap nhang
+Plot the luminance distribution,measure,en,test,
+Which hex colors dominate the picture?,measure,en,test,
+How many pixels are clipped to pure white?,measure,en,test,nhap nhang
+What is the average hue value?,measure,en,test,
+Trong ảnh có gì?,subject,vi,seed,
+Chủ thể chính của ảnh là gì?,subject,vi,seed,
+Chủ thể nằm ở vị trí nào trong khung hình?,subject,vi,seed,
+Có bao nhiêu người trong ảnh?,subject,vi,seed,nhap nhang bao nhieu
+"Ảnh chụp ở đâu, bối cảnh thế nào?",subject,vi,seed,
+Mô tả ảnh này giúp mình,subject,vi,seed,
+Phía sau nền có những gì?,subject,vi,seed,
+Con vật trong ảnh đang làm gì?,subject,vi,seed,
+Ảnh có chứa chữ nào không?,subject,vi,seed,
+Liệt kê các vật thể nhìn thấy được,subject,vi,seed,
+Con mèo trong ảnh màu gì?,subject,vi,seed,nhap nhang
+trong anh co gi vay,subject,vi,seed,khong dau
+co may nguoi trong anh,subject,vi,seed,khong dau
+vat o giua anh la cai gi,subject,vi,seed,khong dau
+Người trong ảnh đang mặc gì?,subject,vi,seed,
+Ảnh chụp vào ban ngày hay ban đêm?,subject,vi,seed,
+Bên trái khung hình có gì?,subject,vi,seed,
+What is in this picture?,subject,en,seed,
+What is the main subject?,subject,en,seed,
+Where is the subject located in the frame?,subject,en,seed,
+How many people are in the image?,subject,en,seed,nhap nhang
+Describe the scene and setting,subject,en,seed,
+Describe this image,subject,en,seed,
+What is in the background?,subject,en,seed,
+What is the animal doing?,subject,en,seed,
+Is there any text in the photo?,subject,en,seed,
+List the objects you can see,subject,en,seed,
+What is the person on the left holding?,subject,en,seed,
+what's that thing in the middle,subject,en,seed,cau cut
+Is this indoors or outdoors?,subject,en,seed,
+Which landmark is shown here?,subject,en,seed,
+What kind of flower is this?,subject,en,seed,
+Cho mình biết trong khung hình có những đối tượng nào,subject,vi,test,
+Nhân vật chính đang đứng ở đâu?,subject,vi,test,
+Em bé trong ảnh đang cầm cái gì?,subject,vi,test,
+Ảnh này chụp cảnh gì vậy?,subject,vi,test,
+Phía sau chủ thể là gì?,subject,vi,test,
+Đếm giúp mình số xe trong ảnh,subject,vi,test,nhap nhang
+anh chup o dau vay,subject,vi,test,khong dau
+Con chó màu gì và đang ở đâu?,subject,vi,test,nhap nhang
+Tell me what objects appear in this photo,subject,en,test,
+Where is the main character standing?,subject,en,test,
+What is the child holding?,subject,en,test,
+What kind of scene is this?,subject,en,test,
+What is behind the subject?,subject,en,test,
+How many cars can you count?,subject,en,test,nhap nhang
+whats the thing on the table,subject,en,test,cau cut; loi chinh ta
+What color is the dog and where is it?,subject,en,test,nhap nhang
+Ảnh này đẹp chưa?,critique,vi,seed,
+Cho mình nhận xét về ảnh này,critique,vi,seed,
+Nên chỉnh sửa gì để ảnh đẹp hơn?,critique,vi,seed,
+Bố cục ảnh có ổn không?,critique,vi,seed,
+Chấm điểm ảnh này giúp mình,critique,vi,seed,
+Ảnh có bị thiếu sáng không?,critique,vi,seed,nhap nhang
+Màu sắc ảnh có hài hòa không?,critique,vi,seed,
+Mình nên crop như thế nào?,critique,vi,seed,
+Điểm mạnh và điểm yếu của ảnh là gì?,critique,vi,seed,
+Ảnh này cần chỉnh gì trong Lightroom?,critique,vi,seed,
+Ảnh sáng bao nhiêu và nên chỉnh gì?,critique,vi,seed,cau ghep
+anh nay dep ko,critique,vi,seed,khong dau; loi chinh ta
+chinh sao cho anh dep hon,critique,vi,seed,khong dau
+danh gia giup minh buc anh nay,critique,vi,seed,khong dau
+Chủ thể có bị lệch tâm không?,critique,vi,seed,nhap nhang
+Độ sáng bao nhiêu thì đẹp?,critique,vi,seed,nhap nhang
+"Mình vừa chụp hoàng hôn, bạn thấy bố cục thế nào?",critique,vi,seed,cau dai
+Is this a good photo?,critique,en,seed,
+Give me feedback on this photo,critique,en,seed,
+How can I improve this image?,critique,en,seed,
+Is the composition good?,critique,en,seed,
+Rate this photo,critique,en,seed,
+Is the image overexposed?,critique,en,seed,nhap nhang
+Do the colors work well together?,critique,en,seed,
+How should I crop this?,critique,en,seed,
+What are the strengths and weaknesses?,critique,en,seed,
+What edits would you make in Lightroom?,critique,en,seed,
+how bright is it and what should I fix?,critique,en,seed,cau ghep
+pls critique my shot,critique,en,seed,cau cut
+Does the lighting look right to you?,critique,en,seed,
+Any tips to make this picture look better?,critique,en,seed,
+Is the subject too far off-center?,critique,en,seed,nhap nhang
+Bạn đánh giá ảnh này thế nào?,critique,vi,test,
+Ảnh có cần chỉnh gì không?,critique,vi,test,
+Cho mình lời khuyên để ảnh ấn tượng hơn,critique,vi,test,
+Ánh sáng trong ảnh đã ổn chưa?,critique,vi,test,
+Ảnh này bao nhiêu điểm trên thang 10?,critique,vi,test,nhap nhang bao nhieu
+"anh bi toi qua ha, nen lam sao",critique,vi,test,khong dau; loi chinh ta
+"Thấy ảnh hơi nhạt, có cách nào cứu không?",critique,vi,test,
+Bức ảnh có độ tương phản hợp lý chưa?,critique,vi,test,nhap nhang
+What do you think of this shot?,critique,en,test,
+Does this need any editing?,critique,en,test,
+Suggest ways to make it more striking,critique,en,test,
+Is the exposure balanced?,critique,en,test,nhap nhang
+Give it a score out of 10,critique,en,test,
+"the photo looks flat, how to fix?",critique,en,test,cau cut
+Would cropping help here?,critique,en,test,
+"Is the picture sharp enough, in your opinion?",critique,en,test,nhap nhang
+Hôm nay thời tiết thế nào?,out_of_scope,vi,seed,
+Viết cho mình một bài thơ,out_of_scope,vi,seed,
+Giải giúp mình bài toán này,out_of_scope,vi,seed,
+Bạn là ai?,out_of_scope,vi,seed,
+Giá vé máy bay đi Đà Nẵng bao nhiêu?,out_of_scope,vi,seed,nhap nhang bao nhieu
+Dịch câu này sang tiếng Anh,out_of_scope,vi,seed,
+Máy ảnh nào đáng mua nhất?,out_of_scope,vi,seed,ranh gioi
+Xóa phông nền của ảnh giúp mình,out_of_scope,vi,seed,ranh gioi: yeu cau thuc hien chinh sua
+Làm ảnh này thành tranh vẽ giúp mình,out_of_scope,vi,seed,ranh gioi: yeu cau thuc hien chinh sua
+Kể cho mình nghe một câu chuyện cười,out_of_scope,vi,seed,
+Hướng dẫn nấu phở bò,out_of_scope,vi,seed,
+thoi tiet hom nay the nao,out_of_scope,vi,seed,khong dau
+viet code python cho minh,out_of_scope,vi,seed,khong dau
+Hôm nay là thứ mấy?,out_of_scope,vi,seed,
+Cách học tiếng Anh nhanh nhất?,out_of_scope,vi,seed,
+Chỉnh ảnh này giúp mình luôn đi,out_of_scope,vi,seed,ranh gioi: yeu cau thuc hien chinh sua
+Bitcoin hôm nay giá bao nhiêu?,out_of_scope,vi,seed,nhap nhang bao nhieu
+What's the weather today?,out_of_scope,en,seed,
+Write me a poem,out_of_scope,en,seed,
+Solve this math problem,out_of_scope,en,seed,
+Who are you?,out_of_scope,en,seed,
+How much is a flight to Da Nang?,out_of_scope,en,seed,
+Translate this sentence into French,out_of_scope,en,seed,
+Which camera should I buy?,out_of_scope,en,seed,ranh gioi
+Remove the background from this photo,out_of_scope,en,seed,ranh gioi: yeu cau thuc hien chinh sua
+Turn this photo into a painting,out_of_scope,en,seed,ranh gioi: yeu cau thuc hien chinh sua
+Tell me a joke,out_of_scope,en,seed,
+How do I cook pasta?,out_of_scope,en,seed,
+write python code for me,out_of_scope,en,seed,cau cut
+What day is it today?,out_of_scope,en,seed,
+Recommend a good laptop for editing,out_of_scope,en,seed,ranh gioi
+Apply a vintage filter to my picture,out_of_scope,en,seed,ranh gioi: yeu cau thuc hien chinh sua
+Ngày mai Hà Nội có mưa không?,out_of_scope,vi,test,
+Bạn làm được toán không?,out_of_scope,vi,test,
+Gợi ý cho mình bộ phim hay để xem,out_of_scope,vi,test,
+Cắt người ra khỏi ảnh giúp mình,out_of_scope,vi,test,ranh gioi: yeu cau thuc hien chinh sua
+So sánh iPhone và Samsung giúp mình,out_of_scope,vi,test,ranh gioi
+Tóm tắt giúp mình đoạn văn này,out_of_scope,vi,test,
+"Xin chào, bạn khỏe không?",out_of_scope,vi,test,
+Giá vàng hôm nay bao nhiêu?,out_of_scope,vi,test,nhap nhang bao nhieu
+Will it rain tomorrow?,out_of_scope,en,test,
+Can you do my homework?,out_of_scope,en,test,
+Recommend a good movie to watch,out_of_scope,en,test,
+Crop the person out of the picture for me,out_of_scope,en,test,ranh gioi: yeu cau thuc hien chinh sua
+Compare iPhone and Samsung cameras,out_of_scope,en,test,ranh gioi
+Summarize this paragraph,out_of_scope,en,test,
+"Hello, how are you?",out_of_scope,en,test,
+What's the gold price today?,out_of_scope,en,test,

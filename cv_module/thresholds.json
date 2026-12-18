@@ -1,0 +1,123 @@
+{
+  "meta": {
+    "n": 200,
+    "n_color": 179,
+    "percentiles": [
+      10,
+      30,
+      70,
+      90
+    ],
+    "source": "PCCD sample, tạm thời, chỉ có nghĩa so với ảnh PCCD"
+  },
+  "mean_luma": {
+    "cuts": [
+      63.81,
+      95.78,
+      124.63,
+      161.81
+    ],
+    "vi": [
+      "rất tối",
+      "tối",
+      "trung bình",
+      "sáng",
+      "rất sáng"
+    ],
+    "en": [
+      "very dark",
+      "dark",
+      "medium",
+      "bright",
+      "very bright"
+    ]
+  },
+  "rms_contrast": {
+    "cuts": [
+      36.77,
+      48.91,
+      63.27,
+      76.86
+    ],
+    "vi": [
+      "rất thấp (phẳng)",
+      "thấp",
+      "trung bình",
+      "cao",
+      "rất cao"
+    ],
+    "en": [
+      "very low (flat)",
+      "low",
+      "medium",
+      "high",
+      "very high"
+    ]
+  },
+  "laplacian_var": {
+    "cuts": [
+      129.47,
+      352.49,
+      1237.7,
+      2790.41
+    ],
+    "vi": [
+      "rất ít biên",
+      "ít biên",
+      "trung bình",
+      "nhiều biên",
+      "rất nhiều biên"
+    ],
+    "en": [
+      "very few edges",
+      "few edges",
+      "medium",
+      "many edges",
+      "very many edges"
+    ]
+  },
+  "noise_sigma": {
+    "cuts": [
+      0.83,
+      1.34,
+      3.3,
+      6.24
+    ],
+    "vi": [
+      "rất ít",
+      "ít",
+      "vừa",
+      "nhiều",
+      "rất nhiều"
+    ],
+    "en": [
+      "very low",
+      "low",
+      "moderate",
+      "high",
+      "very high"
+    ]
+  },
+  "mean_sat": {
+    "cuts": [
+      38.84,
+      63.12,
+      114.17,
+      155.28
+    ],
+    "vi": [
+      "rất nhạt",
+      "nhạt",
+      "vừa",
+      "đậm",
+      "rất đậm"
+    ],
+    "en": [
+      "very muted",
+      "muted",
+      "moderate",
+      "vivid",
+      "very vivid"
+    ]
+  }
+}
