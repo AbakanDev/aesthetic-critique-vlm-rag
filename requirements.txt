@@ -5,4 +5,5 @@ scikit-learn==1.6.1
 joblib==1.6.0
 sentence-transformers==6.3.0
 pillow
-# Kaggle: pip install -q transformers einops timm
+# Kaggle (Python 3.13): pip install -q "transformers==4.49.0" einops timm
+# Với transformers mới hơn, Florence-2 (trust_remote_code) lỗi forced_bos_token_id
