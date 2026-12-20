@@ -1,4 +1,10 @@
 import sys
+import re
+try:
+    import torch
+    DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+except ImportError:
+    DEVICE = "cpu"
 
 from router.router import route, norm
 from cv_module.cv_metrics import measure, describe, load_thresholds
@@ -23,7 +29,27 @@ def handle_measure(image_path, question, lang):
 
 
 def handle_subject(image_path, question, lang):
-    return "[TODO] Nhánh hỏi chủ thể (Florence-2) chưa làm."
+    from subject_module.subject_map import plan
+    from subject_module import florence
+    vi = lang == "vi"
+    pl = plan(question)
+    try:
+        r = florence.analyze(image_path, tasks=pl["tasks"], device=DEVICE, cache_dir="cache/florence")
+    except florence.FlorenceUnavailable as e:
+        return ("Chưa chạy được mô hình mô tả ảnh trên máy này. " if vi else "Image model unavailable here. ") + f"({e})"
+    parts = []
+    if "caption" in pl["tasks"]: parts.append(("Mô tả (tiếng Anh): " if vi else "Description: ") + r["caption"])
+    if "det" in pl["tasks"]:
+        w = r["size"][0]; pos = {}
+        for b, lab in zip(r["det"]["bboxes"], r["det"]["labels"]):
+            cx = (b[0] + b[2]) / 2 / w
+            side = ("trái" if vi else "left") if cx < 1/3 else (("phải" if vi else "right") if cx > 2/3 else ("giữa" if vi else "middle"))
+            pos.setdefault(lab, []).append(side)
+        items = [f"{len(v)} {k} ({', '.join(v)})" for k, v in pos.items()]
+        parts.append(("Vật thể phát hiện: " if vi else "Detected objects: ") + ("; ".join(items) or ("không có" if vi else "none")))
+    if "ocr" in pl["tasks"]: parts.append(("Chữ đọc được: " if vi else "Text found: ") + (r["ocr"].strip() or ("không thấy chữ" if vi else "none")))
+    if pl["limited"]: parts.append("Lưu ý: đây là mô tả tự động, có thể chưa trả lời đúng ý câu hỏi." if vi else "Note: automatic description, may not directly answer the question.")
+    return "\n".join(parts)
 
 
 def handle_critique(image_path, question, lang):

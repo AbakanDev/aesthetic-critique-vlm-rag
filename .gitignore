@@ -6,6 +6,7 @@ kaggle.json
 .DS_Store
 /data/
 models/
+cache/
 *.pt
 *.bin
 *.safetensors
