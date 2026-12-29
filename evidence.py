@@ -1,9 +1,8 @@
-"""Build compact, JSON-safe evidence from image measurements and detections."""
-
 from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -54,6 +53,12 @@ def _cv_text(labels: dict) -> str:
             continue
         if key == "laplacian_var":
             parts.append(f"Amount of edges/detail: {label}.")
+        elif key in {"highlight_clip_pct", "shadow_clip_pct"}:
+            names = {
+                "highlight_clip_pct": "Clipped highlights",
+                "shadow_clip_pct": "Clipped shadows",
+            }
+            parts.append(f"{names[key]}: {label}%.")
         else:
             names = {
                 "mean_luma": "Mean brightness",
@@ -87,7 +92,8 @@ def build_evidence(image_path, use_florence=True, device="cpu") -> dict:
                 device=device,
                 cache_dir="cache/florence",
             )
-        except florence.FlorenceUnavailable:
+        except florence.FlorenceUnavailable as exc:
+            print(str(exc), file=sys.stderr)
             result = None
         if result is not None:
             objects = _objects_by_position(result.get("det"), result.get("size"))
