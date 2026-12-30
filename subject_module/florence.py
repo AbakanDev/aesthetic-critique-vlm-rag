@@ -1,4 +1,5 @@
 """Florence-2: nạp lười, chạy theo task, cache JSON theo ảnh."""
+import hashlib
 import json
 from pathlib import Path
 
@@ -12,12 +13,12 @@ def load_model(device="cpu", size="base"):
     if key in _cache: return _cache[key]
     try:
         import torch
-        from transformers import AutoModelForCausalLM, AutoProcessor
-        name = f"microsoft/Florence-2-{size}"
+        from transformers import Florence2ForConditionalGeneration, AutoProcessor
+        name = f"florence-community/Florence-2-{size}"
         dtype = torch.float16 if device.startswith("cuda") else torch.float32
         # CẦN KIỂM TRA: trust_remote_code và tương thích phiên bản transformers
-        model = AutoModelForCausalLM.from_pretrained(name, torch_dtype=dtype, trust_remote_code=True).to(device).eval()
-        proc = AutoProcessor.from_pretrained(name, trust_remote_code=True)
+        model = Florence2ForConditionalGeneration.from_pretrained(name, torch_dtype=dtype).to(device).eval()
+        proc = AutoProcessor.from_pretrained(name)
     except Exception as e:
         raise FlorenceUnavailable(f"Không nạp được Florence-2: {e}") from e
     _cache[key] = (model, proc, dtype)
@@ -37,12 +38,15 @@ def analyze(image_path, tasks=("caption", "det", "ocr"), device="cpu", size="bas
     except Exception as e:
         raise FlorenceUnavailable(f"Không nạp được Florence-2: {e}") from e
     p = Path(image_path)
-    cf = Path(cache_dir) / f"{p.stem}.json" if cache_dir else None
+    image_hash = hashlib.sha256(p.read_bytes()).hexdigest()
+    model_name = f"Florence-2-{size}"
+    cf = Path(cache_dir) / f"{p.stem}_{model_name}_{image_hash}.json" if cache_dir else None
     res = json.loads(cf.read_text(encoding="utf-8")) if cf and cf.exists() else {}
     img = None
     for t in tasks:
         if t in res: continue
-        img = img or Image.open(p).convert("RGB")
+        from PIL import ImageOps
+        img = img or ImageOps.exif_transpose(Image.open(p)).convert("RGB")
         res["size"] = list(img.size)
         res[t] = run_task(img, t, device, size)
         if cf:
