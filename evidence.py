@@ -2,11 +2,21 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any
 
 from cv_module.cv_metrics import describe, load_thresholds, measure
+
+# Composition cutoffs are temporary and need to be checked against real images.
+_COMPOSITION_MIN_AREA = 0.01  # tạm, cần kiểm tra
+_COMPOSITION_SIZE_SMALL = 0.10  # tạm, cần kiểm tra
+_COMPOSITION_SIZE_MEDIUM = 0.35  # tạm, cần kiểm tra
+_COMPOSITION_SIZE_LARGE = 0.70  # tạm, cần kiểm tra
+_COMPOSITION_CENTER_TOLERANCE = 0.06  # tạm, cần kiểm tra
+_COMPOSITION_EDGE_TOLERANCE = 0.01  # tạm, cần kiểm tra
+_COMPOSITION_SQUARE_TOLERANCE = 0.05  # tạm, cần kiểm tra
 
 
 def _to_python(value: Any) -> Any:
@@ -41,6 +51,137 @@ def _objects_by_position(det: Any, size: Any) -> list[dict] | None:
         {"label": label, "count": len(positions), "positions": positions}
         for label, positions in grouped.items()
     ]
+
+
+def _axis_position(value: float, axis: str = "horizontal") -> str:
+    """Describe a normalized center coordinate using center and thirds."""
+    tol = _COMPOSITION_CENTER_TOLERANCE
+    if abs(value - 0.5) <= tol:
+        return "centered"
+    near_first = "near top third" if axis == "vertical" else "near left third"
+    near_second = "near bottom third" if axis == "vertical" else "near right third"
+    far_first = "far top" if axis == "vertical" else "far left"
+    far_second = "far bottom" if axis == "vertical" else "far right"
+    if abs(value - 1 / 3) <= tol:
+        return near_first
+    if abs(value - 2 / 3) <= tol:
+        return near_second
+    if value < 1 / 3:
+        return far_first
+    if value > 2 / 3:
+        return far_second
+    return "between center and third"
+
+
+def _composition(det: Any, size: Any) -> dict | None:
+    """Describe the largest valid detected box; this is a main-subject heuristic."""
+    if not isinstance(det, dict) or not isinstance(size, (list, tuple)) or len(size) < 2:
+        return None
+    try:
+        width, height = float(size[0]), float(size[1])
+    except (TypeError, ValueError):
+        return None
+    if width <= 0 or height <= 0:
+        return None
+
+    best = None
+    best_area = 0.0
+    for box, label in zip(det.get("bboxes", []), det.get("labels", [])):
+        try:
+            if len(box) < 4:
+                continue
+            x1, y1, x2, y2 = (float(v) for v in box[:4])
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if not all(math.isfinite(v) for v in (x1, y1, x2, y2)):
+            continue
+        x1, x2 = max(0.0, min(width, x1)), max(0.0, min(width, x2))
+        y1, y2 = max(0.0, min(height, y1)), max(0.0, min(height, y2))
+        box_width, box_height = x2 - x1, y2 - y1
+        if box_width <= 0 or box_height <= 0:
+            continue
+        area = box_width * box_height
+        if area > best_area:
+            best_area = area
+            best = (x1, y1, x2, y2, str(label))
+
+    if best is None:
+        return None
+    x1, y1, x2, y2, label = best
+    area_ratio = best_area / (width * height)
+    if area_ratio < _COMPOSITION_MIN_AREA:
+        return None
+    center_x = ((x1 + x2) / 2) / width
+    center_y = ((y1 + y2) / 2) / height
+    if area_ratio < _COMPOSITION_SIZE_SMALL:
+        subject_size = "small"
+    elif area_ratio < _COMPOSITION_SIZE_MEDIUM:
+        subject_size = "medium"
+    elif area_ratio < _COMPOSITION_SIZE_LARGE:
+        subject_size = "large"
+    else:
+        subject_size = "fills the frame"
+
+    aspect_ratio = width / height
+    if abs(aspect_ratio - 1) <= _COMPOSITION_SQUARE_TOLERANCE:
+        orientation = "square"
+    elif aspect_ratio > 1:
+        orientation = "landscape"
+    else:
+        orientation = "portrait"
+
+    edge_tol = _COMPOSITION_EDGE_TOLERANCE
+    return {
+        "main_label": label,
+        "area_ratio": area_ratio,
+        "size": subject_size,
+        "center_x": center_x,
+        "center_y": center_y,
+        "horizontal": _axis_position(center_x),
+        "vertical": _axis_position(center_y, "vertical"),
+        "touches_edges": [
+            edge
+            for edge, touches in (
+                ("left", x1 / width <= edge_tol),
+                ("right", (width - x2) / width <= edge_tol),
+                ("top", y1 / height <= edge_tol),
+                ("bottom", (height - y2) / height <= edge_tol),
+            )
+            if touches
+        ],
+        "orientation": orientation,
+    }
+
+
+def _composition_text(composition: dict | None) -> str:
+    if composition is None:
+        return "Composition: unknown."
+    edges = composition["touches_edges"]
+    subject = composition["main_label"]
+    size = composition["size"]
+    horizontal = composition["horizontal"]
+    vertical = composition["vertical"]
+    def describe_position(value: str, axis: str) -> str:
+        if value == "centered":
+            return f"centered {axis}"
+        if value.startswith("near "):
+            return f"near the {value.removeprefix('near ')} {axis}"
+        if value.startswith("far "):
+            direction = value.removeprefix("far ")
+            return f"far toward the {direction}"
+        return f"{value} {axis}"
+
+    position = (
+        f"{describe_position(horizontal, 'horizontally')} and "
+        f"{describe_position(vertical, 'vertically')}"
+    )
+    size_text = "fills the frame" if size == "fills the frame" else f"{size}-sized"
+    sentence = f"The largest detected object ({subject}) is {size_text}, {position}."
+    if edges:
+        sentence += f" It touches the {' and '.join(edges)} edges."
+    else:
+        sentence += " It touches no image edges."
+    return sentence + f" The image is {composition['orientation']}."
 
 
 def _cv_text(labels: dict) -> str:
@@ -82,6 +223,7 @@ def build_evidence(image_path, use_florence=True, device="cpu") -> dict:
 
     objects = None
     ocr = None
+    composition = None
     if use_florence:
         from subject_module import florence
 
@@ -97,9 +239,10 @@ def build_evidence(image_path, use_florence=True, device="cpu") -> dict:
             result = None
         if result is not None:
             objects = _objects_by_position(result.get("det"), result.get("size"))
+            composition = _composition(result.get("det"), result.get("size"))
             ocr = _to_python(result.get("ocr"))
 
-    text_parts = ["CV evidence: " + _cv_text(labels)]
+    text_parts = ["CV evidence: " + _cv_text(labels), _composition_text(composition)]
     if not use_florence or (objects is None and ocr is None):
         text_parts.append("Florence evidence: unavailable or disabled; objects and OCR are unknown.")
     else:
@@ -111,7 +254,7 @@ def build_evidence(image_path, use_florence=True, device="cpu") -> dict:
             + "."
         )
 
-    return _to_python({"cv": cv, "objects": objects, "ocr": ocr, "text": " ".join(text_parts)})
+    return _to_python({"cv": cv, "objects": objects, "ocr": ocr, "composition": composition, "text": " ".join(text_parts)})
 
 
 def main() -> None:
