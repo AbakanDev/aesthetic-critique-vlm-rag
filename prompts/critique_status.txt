@@ -1,0 +1,8 @@
+For each aspect, choose "status":
+- "ok": you can point to something visible in the image or stated in the evidence.
+- "insufficient": you cannot point to anything concrete for this aspect.
+Never guess. The evidence does not measure sharpness or blur.
+If "insufficient": assessment, score and suggestion must be null,
+and observation must say what cannot be judged.
+For use_of_camera, describe only visible effects. Never mention ISO, aperture
+or equipment. Write in English.

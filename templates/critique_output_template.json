@@ -1,0 +1,14 @@
+{
+  "image_id": "<set by code>",
+  "aspects": {
+    "subject_of_photo": {"status": "ok|insufficient", "assessment": "strength|weakness|neutral|null", "score": "integer 1-10 or null", "observation": "string", "sources": ["image|cv|det|rag"], "suggestion": {"text": "string", "rag_id": "string"}},
+    "use_of_camera": {"status": "ok|insufficient", "assessment": "strength|weakness|neutral|null", "score": "integer 1-10 or null", "observation": "string", "sources": ["image|cv|det|rag"], "suggestion": {"text": "string", "rag_id": "string"}},
+    "depth_of_field": {"status": "ok|insufficient", "assessment": "strength|weakness|neutral|null", "score": "integer 1-10 or null", "observation": "string", "sources": ["image|cv|det|rag"], "suggestion": {"text": "string", "rag_id": "string"}},
+    "focus": {"status": "ok|insufficient", "assessment": "strength|weakness|neutral|null", "score": "integer 1-10 or null", "observation": "string", "sources": ["image|cv|det|rag"], "suggestion": {"text": "string", "rag_id": "string"}},
+    "color_lighting": {"status": "ok|insufficient", "assessment": "strength|weakness|neutral|null", "score": "integer 1-10 or null", "observation": "string", "sources": ["image|cv|det|rag"], "suggestion": {"text": "string", "rag_id": "string"}},
+    "composition": {"status": "ok|insufficient", "assessment": "strength|weakness|neutral|null", "score": "integer 1-10 or null", "observation": "string", "sources": ["image|cv|det|rag"], "suggestion": {"text": "string", "rag_id": "string"}},
+    "general_impression": {"status": "ok|insufficient", "assessment": "strength|weakness|neutral|null", "score": "integer 1-10 or null", "observation": "string", "sources": ["image|cv|det|rag"], "suggestion": null}
+  },
+  "overall_score": null,
+  "priority_fixes": []
+}
