@@ -4,6 +4,7 @@ import argparse
 import json
 import math
 import sys
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -31,6 +32,18 @@ def _to_python(value: Any) -> Any:
     if isinstance(value, (list, tuple)):
         return [_to_python(v) for v in value]
     return value
+
+
+def _clean_ocr(text: Any) -> str:
+    """Keep OCR strings with at least two Latin letters or ASCII digits."""
+    if not isinstance(text, str):
+        return ""
+    count = sum(
+        char.isascii() and (char.isalpha() or char.isdigit())
+        or (unicodedata.category(char).startswith("L") and "LATIN" in unicodedata.name(char, ""))
+        for char in text
+    )
+    return text if count >= 2 else ""
 
 
 def _objects_by_position(det: Any, size: Any) -> list[dict] | None:
@@ -240,9 +253,11 @@ def build_evidence(image_path, use_florence=True, device="cpu") -> dict:
         if result is not None:
             objects = _objects_by_position(result.get("det"), result.get("size"))
             composition = _composition(result.get("det"), result.get("size"))
-            ocr = _to_python(result.get("ocr"))
+            raw_ocr = _to_python(result.get("ocr"))
+            ocr = None if raw_ocr is None else _clean_ocr(raw_ocr)
 
     text_parts = ["CV evidence: " + _cv_text(labels), _composition_text(composition)]
+    # This filter drops non-Latin scripts, a known limitation.
     if not use_florence or (objects is None and ocr is None):
         text_parts.append("Florence evidence: unavailable or disabled; objects and OCR are unknown.")
     else:

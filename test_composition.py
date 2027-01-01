@@ -1,10 +1,16 @@
 """Unit tests for composition summaries; these use fake Florence boxes only."""
 import unittest
 
-from evidence import _composition, _composition_text
+from evidence import _clean_ocr, _composition, _composition_text
 
 
 class CompositionTests(unittest.TestCase):
+    def test_clean_ocr_filters_non_latin_and_short_text(self):
+        self.assertEqual(_clean_ocr("٠٠"), "")
+        self.assertEqual(_clean_ocr(""), "")
+        self.assertEqual(_clean_ocr("STOP"), "STOP")
+        self.assertEqual(_clean_ocr("Đà Lạt"), "Đà Lạt")
+
     def test_largest_box_is_selected_and_coordinates_are_clipped(self):
         result = _composition(
             {"bboxes": [[-5, 20, 50, 70], [0, 0, 80, 80]], "labels": ["small", "table"]},
