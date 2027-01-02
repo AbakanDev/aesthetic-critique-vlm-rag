@@ -156,6 +156,29 @@ class CritiqueGenerateTests(unittest.TestCase):
         self.assertEqual(output["aspects"]["focus"], fallback_aspect())
         self.assertEqual(set(log["fallback_aspects"]), {"focus"})
 
+    def test_priority_fixes_use_final_merged_aspects(self):
+        first = valid_output()
+        first["aspects"]["subject_of_photo"].update(assessment="weakness", score=2)
+        first["aspects"]["focus"]["score"] = 11
+        second = valid_output()
+        fake = FakeGenerate(json.dumps(first), json.dumps(second))
+        output, log, _ = self.run_critique(fake, retries=1)
+        self.assertEqual(log["attempts"], 2)
+        self.assertEqual(output["aspects"]["subject_of_photo"]["assessment"], "weakness")
+        self.assertEqual(output["priority_fixes"], priority_fixes(output))
+        self.assertIn("subject_of_photo", output["priority_fixes"])
+
+    def test_errors_on_accepted_aspects_do_not_trigger_another_retry(self):
+        first = valid_output()
+        first["aspects"]["focus"]["score"] = 11
+        second = valid_output()
+        second["aspects"]["composition"]["score"] = 11
+        fake = FakeGenerate(json.dumps(first), json.dumps(second))
+        output, log, _ = self.run_critique(fake, retries=2)
+        self.assertEqual(log["attempts"], 2)
+        self.assertEqual(output["aspects"]["composition"], first["aspects"]["composition"])
+        self.assertEqual(output["aspects"]["focus"], second["aspects"]["focus"])
+
 
 if __name__ == "__main__":
     unittest.main()

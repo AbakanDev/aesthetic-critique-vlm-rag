@@ -47,6 +47,8 @@ Rules:
 - sources must be a subset of ["image", "cv", "det", "rag"], and non-empty when status is ok.
 - Use "det" only if evidence has objects or OCR. Use "rag" only if that aspect has passages.
 - Do not write numbers in observations unless they appear in the evidence text.
+- CV labels (saturation, contrast, clipping, noise) are measurements, not faults. Use "weakness" only if you can also point to where it visibly hurts this photo.
+- Do not claim background blur or softness unless it is clearly visible in the image.
 - Return JSON only with the exact required keys.
 
 Validation errors from the previous attempt (fix these):
@@ -140,7 +142,6 @@ def critique(image_path, image_id, evidence, passages_by_aspect, retrieved_ids, 
             dropped_keys_per_attempt.append(dropped)
             candidate["image_id"] = image_id
             candidate["overall_score"] = None
-            candidate["priority_fixes"] = priority_fixes(candidate)
             suggestion_changes = _normalize_suggestions(candidate, normalized_ids)
             suggestion_changes_per_attempt.append(suggestion_changes)
             current_errors = _errors(candidate, evidence, normalized_ids)
@@ -155,12 +156,16 @@ def critique(image_path, image_id, evidence, passages_by_aspect, retrieved_ids, 
             for name in ASPECTS:
                 if name not in accepted_aspects and not aspect_error_map[name] and isinstance(candidate.get("aspects", {}).get(name), dict):
                     accepted_aspects[name] = candidate["aspects"][name]
-            unresolved_errors = [error for errors in aspect_error_map.values() for error in errors] + global_errors
+            unresolved_errors = [
+                error for name, errors in aspect_error_map.items()
+                if name not in accepted_aspects for error in errors
+            ] + global_errors
             merged = dict(candidate)
             merged["aspects"] = {**accepted_aspects, **{
                 name: value for name, value in candidate.get("aspects", {}).items()
                 if name not in accepted_aspects
             }}
+            merged["priority_fixes"] = priority_fixes(merged)
             last_output = merged
         except ValueError:
             dropped_keys_per_attempt.append({"top_level": [], "aspects": []})

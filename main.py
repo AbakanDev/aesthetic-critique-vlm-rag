@@ -53,7 +53,31 @@ def handle_subject(image_path, question, lang):
 
 
 def handle_critique(image_path, question, lang):
-    return "[TODO] Đường chính: cache -> triage -> Qwen3-VL + RAG chưa làm."
+    from pathlib import Path
+
+    vi = lang == "vi"
+    try:
+        from evidence import build_evidence
+        from rag.retriever import retrieve
+        from critique.generate import critique
+        from critique.qwen import generate_fn
+        from critique.present import format_critique
+
+        evidence = build_evidence(str(image_path), device=DEVICE)
+        passages_by_aspect, retrieved_ids = retrieve(evidence, top_k=2)
+        output, _ = critique(
+            str(image_path), Path(image_path).stem, evidence,
+            passages_by_aspect, retrieved_ids, generate_fn,
+        )
+        text = format_critique(output, lang)
+        if evidence.get("objects") is None and evidence.get("ocr") is None:
+            note = ("Lưu ý: nhận diện vật thể không chạy được." if vi
+                    else "Note: object detection did not run.")
+            text = f"{text}\n{note}"
+        return text
+    except (ImportError, OSError, RuntimeError, ValueError) as exc:
+        prefix = "Không thể tạo nhận xét ảnh" if vi else "Could not generate photo critique"
+        return f"{prefix}: {exc}"
 
 
 def handle_oos(image_path, question, lang):
