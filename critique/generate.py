@@ -51,7 +51,31 @@ Rules:
 
 Validation errors from the previous attempt (fix these):
 {previous_errors}
+- Do not switch an aspect to "insufficient" just to avoid a rule; correct its values while preserving a justified "ok" status.
+- Return the full JSON object, including every required aspect.
 """
+
+
+def _normalize_suggestions(output: dict, retrieved_ids: dict) -> list[str]:
+    """Null suggestions wherever the schema requires null, returning changed aspects."""
+    changed = []
+    aspects = output.get("aspects")
+    if not isinstance(aspects, dict):
+        return changed
+    for name, aspect in aspects.items():
+        if not isinstance(aspect, dict):
+            continue
+        status, assessment = aspect.get("status"), aspect.get("assessment")
+        must_be_null = (
+            status == "insufficient"
+            or (status == "ok" and assessment in {"strength", "neutral"})
+            or (status == "ok" and name == "general_impression")
+            or (status == "ok" and assessment == "weakness" and not retrieved_ids.get(name))
+        )
+        if must_be_null and aspect.get("suggestion") is not None:
+            aspect["suggestion"] = None
+            changed.append(name)
+    return changed
 
 
 def _extract_json(raw: str) -> dict:
@@ -95,11 +119,13 @@ def critique(image_path, image_id, evidence, passages_by_aspect, retrieved_ids, 
     errors_per_attempt = []
     raw_responses = []
     dropped_keys_per_attempt = []
+    accepted_aspects = {}
+    unresolved_errors = []
     last_output = None
-    parse_failed = False
+    suggestion_changes_per_attempt = []
 
     for attempt in range(max(0, max_retries) + 1):
-        prompt = build_prompt(evidence, passages_by_aspect, errors_per_attempt[-1] if errors_per_attempt else None)
+        prompt = build_prompt(evidence, passages_by_aspect, unresolved_errors)
         raw = generate_fn(prompt, image_path)
         attempts += 1
         raw_responses.append(raw)
@@ -115,47 +141,52 @@ def critique(image_path, image_id, evidence, passages_by_aspect, retrieved_ids, 
             candidate["image_id"] = image_id
             candidate["overall_score"] = None
             candidate["priority_fixes"] = priority_fixes(candidate)
+            suggestion_changes = _normalize_suggestions(candidate, normalized_ids)
+            suggestion_changes_per_attempt.append(suggestion_changes)
             current_errors = _errors(candidate, evidence, normalized_ids)
-            last_output = candidate
-            parse_failed = False
+            aspect_error_map = {name: [] for name in ASPECTS}
+            global_errors = []
+            for error in current_errors:
+                match = re.match(r"^([a-z_]+):", error)
+                if match and match.group(1) in aspect_error_map:
+                    aspect_error_map[match.group(1)].append(error)
+                else:
+                    global_errors.append(error)
+            for name in ASPECTS:
+                if name not in accepted_aspects and not aspect_error_map[name] and isinstance(candidate.get("aspects", {}).get(name), dict):
+                    accepted_aspects[name] = candidate["aspects"][name]
+            unresolved_errors = [error for errors in aspect_error_map.values() for error in errors] + global_errors
+            merged = dict(candidate)
+            merged["aspects"] = {**accepted_aspects, **{
+                name: value for name, value in candidate.get("aspects", {}).items()
+                if name not in accepted_aspects
+            }}
+            last_output = merged
         except ValueError:
             dropped_keys_per_attempt.append({"top_level": [], "aspects": []})
             current_errors = ["response does not contain a valid JSON object"]
-            parse_failed = True
+            suggestion_changes_per_attempt.append([])
+            unresolved_errors = current_errors
             last_output = None
         errors_per_attempt.append(current_errors)
-        if not current_errors:
+        if not unresolved_errors:
             return last_output, {
                 "attempts": attempts,
                 "errors_per_attempt": errors_per_attempt,
                 "raw_responses": raw_responses,
                 "dropped_keys_per_attempt": dropped_keys_per_attempt,
                 "fallback_aspects": [],
+                "suggestion_changes_per_attempt": suggestion_changes_per_attempt,
             }
 
     fallback_names = []
-    if parse_failed or not isinstance(last_output, dict) or not isinstance(last_output.get("aspects"), dict):
-        repaired_aspects = {name: fallback_aspect() for name in ASPECTS}
-        fallback_names = list(ASPECTS)
-    else:
-        aspect_errors = set()
-        global_error = False
-        for error in errors_per_attempt[-1]:
-            match = re.match(r"^([a-z_]+):", error)
-            if match and match.group(1) in ASPECTS:
-                aspect_errors.add(match.group(1))
-            else:
-                global_error = True
-        if global_error:
-            aspect_errors = set(ASPECTS)
-        repaired_aspects = {}
-        for name in ASPECTS:
-            aspect = last_output["aspects"].get(name)
-            if name in aspect_errors or not isinstance(aspect, dict):
-                repaired_aspects[name] = fallback_aspect()
-                fallback_names.append(name)
-            else:
-                repaired_aspects[name] = aspect
+    repaired_aspects = {}
+    for name in ASPECTS:
+        if name in accepted_aspects:
+            repaired_aspects[name] = accepted_aspects[name]
+        else:
+            repaired_aspects[name] = fallback_aspect()
+            fallback_names.append(name)
 
     output = {
         "image_id": image_id,
@@ -180,4 +211,5 @@ def critique(image_path, image_id, evidence, passages_by_aspect, retrieved_ids, 
         "raw_responses": raw_responses,
         "dropped_keys_per_attempt": dropped_keys_per_attempt,
         "fallback_aspects": fallback_names,
+        "suggestion_changes_per_attempt": suggestion_changes_per_attempt,
     }

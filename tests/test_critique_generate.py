@@ -122,6 +122,40 @@ class CritiqueGenerateTests(unittest.TestCase):
         self.assertEqual(log["fallback_aspects"], [])
         self.assertEqual(output["priority_fixes"], priority_fixes(output))
 
+    def test_required_null_suggestions_are_normalized_and_logged(self):
+        value = valid_output()
+        value["aspects"]["focus"]["suggestion"] = {"text": "discard", "rag_id": "missing"}
+        value["aspects"]["color_lighting"].update(
+            assessment="weakness", suggestion={"text": "discard", "rag_id": "missing"}
+        )
+        value["aspects"]["general_impression"]["suggestion"] = {"text": "discard", "rag_id": "missing"}
+        output, log, _ = self.run_critique(json.dumps(value))
+        self.assertEqual(log["suggestion_changes_per_attempt"][0], ["focus", "color_lighting", "general_impression"])
+        self.assertTrue(all(output["aspects"][name]["suggestion"] is None for name in ("focus", "color_lighting", "general_impression")))
+
+    def test_retries_keep_first_accepted_aspects_and_replace_only_invalid_ones(self):
+        first = valid_output()
+        first["aspects"]["focus"]["score"] = 11
+        second = valid_output()
+        second["aspects"]["composition"]["observation"] = "Replacement from retry."
+        fake = FakeGenerate(json.dumps(first), json.dumps(second))
+        output, log, fake = self.run_critique(fake, retries=1)
+        self.assertEqual(output["aspects"]["composition"]["observation"], "A visible detail supports this assessment.")
+        self.assertEqual(log["fallback_aspects"], [])
+        self.assertIn("focus:", fake.prompts[1])
+        self.assertIn("score must be an integer", fake.prompts[1])
+        self.assertIn("Do not switch an aspect to \"insufficient\"", fake.prompts[1])
+        self.assertIn("full JSON", fake.prompts[1])
+
+    def test_parse_failure_preserves_previously_accepted_aspects(self):
+        first = valid_output()
+        first["aspects"]["focus"]["score"] = 11
+        fake = FakeGenerate(json.dumps(first), "not json")
+        output, log, _ = self.run_critique(fake, retries=1)
+        self.assertEqual(output["aspects"]["composition"], valid_output()["aspects"]["composition"])
+        self.assertEqual(output["aspects"]["focus"], fallback_aspect())
+        self.assertEqual(set(log["fallback_aspects"]), {"focus"})
+
 
 if __name__ == "__main__":
     unittest.main()
